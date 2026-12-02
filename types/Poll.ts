@@ -26,3 +26,43 @@ export const createPollSchema = z
   });
 
 export type CreatePollValues = z.infer<typeof createPollSchema>;
+
+export type PollSelectionType = z.infer<typeof pollSelectionTypeEnum>;
+export type PollShowResults = z.infer<typeof pollShowResultsEnum>;
+
+export interface PollOptionSong {
+  id: string;
+  name: string;
+  imageUrl: string | null;
+}
+
+export interface PollOption {
+  id: string;
+  songId: string;
+  position: number;
+  song: PollOptionSong;
+}
+
+export interface Poll {
+  id: string;
+  title: string;
+  description: string | null;
+  selectionType: PollSelectionType;
+  maxSelections: number | null;
+  createdBy: string | null;
+  startsAt: string;
+  endsAt: string | null;
+  createdAt: string;
+  showResults: PollShowResults;
+  isPublished: boolean;
+  options: PollOption[];
+  userCreatedBy: {
+    id: string;
+    displayName: string;
+    profilePictureUrl: string;
+  };
+}
+
+export interface GetPollByIdResponse {
+  poll: Poll;
+}

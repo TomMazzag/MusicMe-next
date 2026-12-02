@@ -6,6 +6,7 @@ import FormSelectField from '@MusicMe/components/Form/FormSelectField';
 import { useZodForm } from '@MusicMe/lib/forms';
 import { createPollSchema, CreatePollValues } from '@MusicMe/types/Poll';
 import OptionsField from './OptionsField';
+import FullScreenLoader from '@MusicMe/components/Util/FullScreenLoader';
 
 const defaultValues: CreatePollValues = {
   title: '',
@@ -25,7 +26,6 @@ export default function CreatePollForm() {
     setValue,
     control,
     watch,
-    reset,
     formState: { errors, isSubmitting },
   } = useZodForm({
     schema: createPollSchema,
@@ -43,7 +43,7 @@ export default function CreatePollForm() {
         if (res.ok) {
           const data = await res.json();
           console.log(data);
-          return reset();
+          return (window.location.href = `/polls/${data.poll.id}`);
         }
         return res.json().then((data) => {
           throw new Error(data.error);
@@ -52,75 +52,78 @@ export default function CreatePollForm() {
     });
 
   return (
-    <form
-      className="card bg-base-200 border border-base-300 p-6 flex flex-col gap-4 w-[50vw]"
-      noValidate
-      onSubmit={(e) => e.preventDefault()}
-    >
-      <FormInputField
-        name="title"
-        label="Title"
-        placeholder="What is this poll about - e.g. Who is the best artist out of these choices?"
-        register={register}
-        errors={errors}
-      />
-      <FormInputField
-        name="description"
-        label="Description"
-        placeholder="Description for your poll - e.g. Best artists of 2026"
-        register={register}
-        errors={errors}
-      />
-
-      <FormSelectField
-        name="selectionType"
-        label="Selection Type"
-        register={register}
-        errors={errors}
-        options={[
-          { label: 'Single answer', value: 'single' },
-          { label: 'Multiple answers', value: 'multiple' },
-          { label: 'Maximum answers', value: 'max_n' },
-        ]}
-      />
-
-      {watch('selectionType') === 'max_n' && (
+    <>
+      {isSubmitting && <FullScreenLoader />}
+      <form
+        className="card bg-base-200 border border-base-300 p-6 flex flex-col gap-4 w-[50vw]"
+        noValidate
+        onSubmit={(e) => e.preventDefault()}
+      >
         <FormInputField
-          name="maxSelections"
-          label="Maximum answers"
-          placeholder="Maximum number of choices a user can select"
+          name="title"
+          label="Title"
+          placeholder="What is this poll about - e.g. Who is the best artist out of these choices?"
           register={register}
           errors={errors}
         />
-      )}
+        <FormInputField
+          name="description"
+          label="Description"
+          placeholder="Description for your poll - e.g. Best artists of 2026"
+          register={register}
+          errors={errors}
+        />
 
-      <FormSelectField
-        name="showResults"
-        label="Show Results"
-        register={register}
-        errors={errors}
-        options={[
-          { label: 'Always', value: 'always' },
-          { label: 'After vote', value: 'after_vote' },
-          { label: 'After poll closes', value: 'after_close' },
-        ]}
-      />
+        <FormSelectField
+          name="selectionType"
+          label="Selection Type"
+          register={register}
+          errors={errors}
+          options={[
+            { label: 'Single answer', value: 'single' },
+            { label: 'Multiple answers', value: 'multiple' },
+            { label: 'Maximum answers', value: 'max_n' },
+          ]}
+        />
 
-      <OptionsField register={register} errors={errors} control={control} setValue={setValue} />
+        {watch('selectionType') === 'max_n' && (
+          <FormInputField
+            name="maxSelections"
+            label="Maximum answers"
+            placeholder="Maximum number of choices a user can select"
+            register={register}
+            errors={errors}
+          />
+        )}
 
-      <div className="grid grid-cols-2 gap-2">
-        <FormDateTimeField name="startsAt" label="Start date" control={control} errors={errors} />
-        <FormDateTimeField name="endsAt" label="End date (optional)" control={control} errors={errors} optional />
-      </div>
+        <FormSelectField
+          name="showResults"
+          label="Show Results"
+          register={register}
+          errors={errors}
+          options={[
+            { label: 'Always', value: 'always' },
+            { label: 'After vote', value: 'after_vote' },
+            { label: 'After poll closes', value: 'after_close' },
+          ]}
+        />
 
-      <div className="flex flex-wrap gap-2 pt-2">
-        <Button type="button" disabled={isSubmitting} variant="subdued" onClick={onValidSubmit('draft')}>
-          Save as draft
-        </Button>
-        <Button type="button" disabled={isSubmitting} onClick={onValidSubmit('create')}>
-          {isSubmitting ? 'Creating poll' : 'Create poll'}
-        </Button>
-      </div>
-    </form>
+        <OptionsField register={register} errors={errors} control={control} setValue={setValue} />
+
+        <div className="grid grid-cols-2 gap-2">
+          <FormDateTimeField name="startsAt" label="Start date" control={control} errors={errors} />
+          <FormDateTimeField name="endsAt" label="End date (optional)" control={control} errors={errors} optional />
+        </div>
+
+        <div className="flex flex-wrap gap-2 pt-2">
+          <Button type="button" disabled={isSubmitting} variant="subdued" onClick={onValidSubmit('draft')}>
+            Save as draft
+          </Button>
+          <Button type="button" disabled={isSubmitting} onClick={onValidSubmit('create')}>
+            {isSubmitting ? 'Creating poll' : 'Create poll'}
+          </Button>
+        </div>
+      </form>
+    </>
   );
 }
