@@ -45,6 +45,10 @@ export interface PollOption {
 
 export type PollBallotResults = Record<string, number>;
 
+export type PollCurrentUsersVoteSingle = string;
+export type PollCurrentUsersVoteMultiple = string[];
+export type PollCurrentUsersVote = PollCurrentUsersVoteSingle | PollCurrentUsersVoteMultiple | null;
+
 export interface Poll {
   id: string;
   title: string;
@@ -59,6 +63,7 @@ export interface Poll {
   isPublished: boolean;
   options: PollOption[];
   ballotResults: PollBallotResults;
+  currentUsersVote: PollCurrentUsersVote;
   userCreatedBy: {
     id: string;
     displayName: string;

@@ -81,8 +81,9 @@ export default function CreatePollForm() {
           errors={errors}
           options={[
             { label: 'Single answer', value: 'single' },
-            { label: 'Multiple answers', value: 'multiple' },
-            { label: 'Maximum answers', value: 'max_n' },
+            // TODO: Add multiple and max_n back in
+            // { label: 'Multiple answers', value: 'multiple' },
+            // { label: 'Maximum answers', value: 'max_n' },
           ]}
         />
 

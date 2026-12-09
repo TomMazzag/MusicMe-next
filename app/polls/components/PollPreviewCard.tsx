@@ -1,3 +1,4 @@
+import { formatPollDate } from '@MusicMe/lib/date';
 import { PollSummary } from '@MusicMe/types/Poll';
 import Link from 'next/link';
 
@@ -6,7 +7,7 @@ interface PollPreviewCardProps {
 }
 
 export function PollPreviewCard({ poll }: PollPreviewCardProps) {
-  const createdLabel = new Date(poll.createdAt).toLocaleDateString();
+  const createdLabel = formatPollDate(poll.createdAt);
 
   return (
     <Link

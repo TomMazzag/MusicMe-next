@@ -1,37 +1,65 @@
 'use client';
 
-import { PollBallotResults, PollOption } from '@MusicMe/types/Poll';
+import { useAuth, useClerk } from '@clerk/nextjs';
+import { PollBallotResults, PollCurrentUsersVoteSingle, PollOption } from '@MusicMe/types/Poll';
 import clsx from 'clsx';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 interface Props {
   pollId: string;
   options: PollOption[];
   ballotResults: PollBallotResults;
+  totalVotes: number;
+  onVoteCast: (isFirstVote: boolean) => void;
+  currentUsersVote: PollCurrentUsersVoteSingle | null;
 }
 
-export default function SelectSingleOption({ pollId, options, ballotResults }: Props) {
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [voteCounts, setVoteCounts] = useState<Record<string, number>>(ballotResults);
+function ballotResultsToCounts(ballotResults: PollBallotResults, options: PollOption[]) {
+  return Object.fromEntries(
+    options.map((option) => [option.id, Number(ballotResults[option.id] ?? 0)]),
+  ) as Record<string, number>;
+}
 
+export default function SelectSingleOption({ pollId, options, ballotResults, totalVotes, onVoteCast, currentUsersVote }: Props) {
+  const [userVoteOptionId, setUserVoteOptionId] = useState<string | null>(currentUsersVote);
+  const [voteCounts, setVoteCounts] = useState<Record<string, number>>(() =>
+    ballotResultsToCounts(ballotResults, options),
+  );
+  const { isSignedIn } = useAuth();
+  const { openSignIn } = useClerk();
 
-  const totalVotes = useMemo(() => Object.values(voteCounts).reduce((sum, n) => sum + n, 0), [voteCounts]);
-
-  const showResults = selectedOption !== null;
+  const showResults = userVoteOptionId !== null;
 
   const handleSelectOption = async (option: PollOption) => {
+    if (!isSignedIn) {
+      openSignIn({ forceRedirectUrl: '/post-auth' });
+      return;
+    }
+
+    const previousVote = userVoteOptionId;
+
     const response = await fetch(`/api/polls/${pollId}/vote`, {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ optionId: option.id }),
     });
     if (!response.ok) {
       return;
     }
-    setSelectedOption(option.id);
-    setVoteCounts((prev) => ({
-      ...prev,
-      [option.id]: Number(prev[option.id] ?? 0) + 1,
-    }));
+
+    if (previousVote !== option.id) {
+      setVoteCounts((prev) => {
+        const next = { ...prev };
+        if (previousVote != null) {
+          next[previousVote] = Math.max(0, Number(next[previousVote] ?? 0) - 1);
+        }
+        next[option.id] = Number(next[option.id] ?? 0) + 1;
+        return next;
+      });
+    }
+
+    setUserVoteOptionId(option.id);
+    onVoteCast(previousVote === null);
   };
 
   return (
@@ -39,7 +67,7 @@ export default function SelectSingleOption({ pollId, options, ballotResults }: P
       {options.map((option) => {
         const votes = Number(voteCounts[option.id] ?? 0);
         const votePercent = totalVotes > 0 ? (votes / totalVotes) * 100 : 0;
-        const isSelected = selectedOption === option.id;
+        const isSelected = userVoteOptionId === option.id;
         const isDimmed = showResults && !isSelected;
 
         return (

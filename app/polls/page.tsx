@@ -1,3 +1,4 @@
+import { Show, SignInButton } from '@clerk/nextjs';
 import { Button } from '@MusicMe/components/Buttons';
 import { Navbar } from '@MusicMe/components/Navbar/Navbar';
 import { Title } from '@MusicMe/components/Text';
@@ -21,9 +22,16 @@ export default async function PollPage() {
         <Title bold>All Polls</Title>
 
         <div className="absolute top-4 right-4">
-          <Link href="/polls/create">
-            <Button>Create Poll</Button>
-          </Link>
+          <Show when="signed-out">
+            <SignInButton forceRedirectUrl="/post-auth" mode="modal">
+              <Button>Create Poll</Button>
+            </SignInButton>
+          </Show>
+          <Show when="signed-in">
+            <Link href="/polls/create">
+              <Button>Create Poll</Button>
+            </Link>
+          </Show>
         </div>
 
         <div className="flex flex-col items-center gap-4 w-full max-w-xl">
