@@ -1,7 +1,24 @@
 import 'server-only';
 
-import { GetPollByIdResponse } from '@MusicMe/types/Poll';
+import { GetPollByIdResponse, GetPollsResponse } from '@MusicMe/types/Poll';
 import { BACKEND_URL_SERVER } from './util';
+
+export async function getPolls(limit = 5, page = 1): Promise<GetPollsResponse> {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+
+  const response = await fetch(`${BACKEND_URL_SERVER}/polls?${params}`, {
+    method: 'GET',
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch polls, status code: ${response.status}`);
+  }
+
+  return response.json();
+}
 
 export async function getPoll(pollId: string): Promise<GetPollByIdResponse | null> {
   const response = await fetch(`${BACKEND_URL_SERVER}/polls/${pollId}`, {

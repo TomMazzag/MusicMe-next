@@ -43,6 +43,8 @@ export interface PollOption {
   song: PollOptionSong;
 }
 
+export type PollBallotResults = Record<string, number>;
+
 export interface Poll {
   id: string;
   title: string;
@@ -56,6 +58,7 @@ export interface Poll {
   showResults: PollShowResults;
   isPublished: boolean;
   options: PollOption[];
+  ballotResults: PollBallotResults;
   userCreatedBy: {
     id: string;
     displayName: string;
@@ -65,4 +68,21 @@ export interface Poll {
 
 export interface GetPollByIdResponse {
   poll: Poll;
+}
+
+export interface PollCreator {
+  id: string;
+  displayName: string;
+  profilePictureUrl: string;
+}
+
+export interface PollSummary {
+  id: string;
+  title: string;
+  createdAt: string;
+  userCreatedBy: PollCreator | null;
+}
+
+export interface GetPollsResponse {
+  polls: PollSummary[];
 }
